@@ -26,8 +26,6 @@ RUN composer install --no-dev --optimize-autoloader
 # Exécuter les migrations
 RUN php artisan migrate --force
 
-# Exécuter le seeder
-RUN php artisan db:seed --class=UserSeeder
 
 # Donner les bons droits
 RUN chown -R www-data:www-data /var/www/html && chmod -R 755 /var/www/html
