@@ -1,37 +1,32 @@
 FROM php:8.2-apache
 
-# Installer les extensions PHP nécessaires
+# Installer extensions nécessaires
 RUN apt-get update && apt-get install -y \
-    unzip zip git curl libpng-dev libonig-dev libxml2-dev \
-    && docker-php-ext-install pdo_mysql mbstring gd
+    git unzip zip curl libpng-dev libonig-dev libxml2-dev libpq-dev \
+    && docker-php-ext-install pdo pdo_pgsql pdo_mysql mbstring gd
 
-# Activer mod_rewrite
+# Activer mod_rewrite pour Apache
 RUN a2enmod rewrite
 
-# Définir le répertoire public comme racine Apache
+# Fix DocumentRoot vers /public
 RUN sed -i 's|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|' /etc/apache2/sites-available/000-default.conf
 
-# Définir le dossier de travail
 WORKDIR /var/www/html
 
-# Copier les fichiers Laravel
+# Copier les fichiers du projet
 COPY . .
 
-# Copier Composer
+# Installer Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Installer les dépendances Laravel
+# Installer dépendances Laravel
 RUN composer install --no-dev --optimize-autoloader
 
-# Exécuter les migrations
 RUN php artisan migrate --force
 
-
-# Donner les bons droits
+# Droits d'accès
 RUN chown -R www-data:www-data /var/www/html && chmod -R 755 /var/www/html
 
-# Exposer le port
 EXPOSE 80
 
-# Lancer Apache
 CMD ["apache2-foreground"]
