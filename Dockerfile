@@ -19,10 +19,9 @@ COPY . .
 # Installer Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
+
 # Installer dépendances Laravel
 RUN composer install --no-dev --optimize-autoloader
-
-RUN php artisan migrate --force
 
 # Droits d'accès
 RUN chown -R www-data:www-data /var/www/html && chmod -R 755 /var/www/html
