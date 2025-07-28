@@ -19,13 +19,22 @@ COPY . .
 # Installer Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
+# Installer Node.js et npm
+RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs
 
 # Installer dépendances Laravel
 RUN composer install --no-dev --optimize-autoloader
+
+# Installer dépendances npm et build
+RUN npm install && npm run build
+
+# Rendre le script de déploiement exécutable
+RUN chmod +x deploy.sh
 
 # Droits d'accès
 RUN chown -R www-data:www-data /var/www/html && chmod -R 755 /var/www/html
 
 EXPOSE 80
 
-CMD ["apache2-foreground"]
+CMD ["./deploy.sh"]
