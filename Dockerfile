@@ -23,9 +23,6 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Installer les dépendances Laravel
 RUN composer install --no-dev --optimize-autoloader
 
-# Générer la clé Laravel
-RUN php artisan key:generate
-
 # Exécuter les migrations
 RUN php artisan migrate --force
 
