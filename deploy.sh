@@ -4,11 +4,11 @@
 
 echo "Starting deployment..."
 
-# Créer le fichier de base de données SQLite s'il n'existe pas
-touch database/database.sqlite
-
 # Exécuter les migrations
 php artisan migrate --force
+
+# Exécuter les seeders pour peupler la base de données
+php artisan db:seed --force
 
 # Optimiser l'application
 php artisan config:cache

@@ -15,9 +15,27 @@ services:
       - key: APP_URL
         value: https://cafe-portfolio.onrender.com
       - key: DB_CONNECTION
-        value: sqlite
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: cafe-portfolio-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: cafe-portfolio-db
+          property: port
       - key: DB_DATABASE
-        value: /opt/render/project/src/database/database.sqlite
+        fromDatabase:
+          name: cafe-portfolio-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: cafe-portfolio-db
+          property: username
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: cafe-portfolio-db
+          property: password
       - key: CACHE_DRIVER
         value: file
       - key: SESSION_DRIVER
@@ -26,3 +44,8 @@ services:
         value: sync
       - key: LOG_CHANNEL
         value: stack
+
+databases:
+  - name: cafe-portfolio-db
+    plan: free
+    region: frankfurt
