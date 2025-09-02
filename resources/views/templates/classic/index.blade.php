@@ -509,28 +509,10 @@
     <footer class="bg-gray-900 text-white py-8">
         <div class="max-w-6xl mx-auto px-4 text-center">
             <h3 class="text-2xl font-bold mb-4">{{ $cafe->name }}</h3>
-            <!-- <p class="text-gray-400 mb-6">{{ $cafe->description }}</p> -->
             
-            <!-- <div class="flex justify-center space-x-6 mb-8">
-                @if($cafe->phone)
-                    <a href="tel:{{ $cafe->phone }}" class="social-icon">
-                        <i class="fas fa-phone text-xl"></i>
-                    </a>
-                @endif
-                @if($cafe->email)
-                    <a href="mailto:{{ $cafe->email }}" class="social-icon">
-                        <i class="fas fa-envelope text-xl"></i>
-                    </a>
-                @endif
-                @if($cafe->website)
-                    <a href="{{ $cafe->website }}" target="_blank" class="social-icon">
-                        <i class="fas fa-globe text-xl"></i>
-                    </a>
-                @endif
-            </div> -->
             <!-- Social Links -->
             @if($cafe->socialLinks->count() > 0)
-            <div class="text-center mt-12 ">
+            <div class="text-center ">
                 <div class="flex justify-center flex-wrap gap-6">
                     @foreach($cafe->socialLinks as $socialLink)
                         <a href="{{ $socialLink->url }}" target="_blank" 

@@ -197,14 +197,16 @@
                 padding: 3rem 0;
             }
         }
-        footer{
-            border-top: var(--color-accent) 1.5px solid;
+        footer, header{
+            /* border-top: var(--color-accent) 1.5px solid; */
+            background-color: var(--color-accent);
+            color: var(--color-background);
         }
     </style>
 </head>
 <body>
     <!-- Header -->
-    <header class="bg-[color:var(--color-primary)] text-[color:var(--color-background)] sticky  z-50 shadow-md">
+    <header class="bg-[color:var(--color-primary)] text-[color:var(--color-background)] sticky top-0 z-50 shadow-md">
     <div class="max-w-6xl mx-auto px-4 py-6">
         <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -212,7 +214,7 @@
                     <img src="{{ asset('storage/' . $cafe->logo) }}" alt="{{ $cafe->name }}" class="h-12 w-auto rounded artisan-shadow">
                 @endif
                 <div>
-                    <h1 class="text-2xl font-bold text-gradient">{{ $cafe->name }}</h1>
+                    <h1 class="text-2xl font-bold ">{{ $cafe->name }}</h1>
                 </div>
             </div>
             

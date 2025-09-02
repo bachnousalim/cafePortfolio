@@ -203,9 +203,9 @@
                     @endif
                     <div>
                         <h1 class="text-xl font-bold">{{ $cafe->name }}</h1>
-                        @if($cafe->description)
+                        <!-- @if($cafe->description)
                             <p class="text-gray-400 text-xs">{{ Str::limit($cafe->description, 80) }}</p>
-                        @endif
+                        @endif -->
                     </div>
                 </div>
                 
@@ -237,14 +237,14 @@
 
     <!-- Hero Section -->
     @if($cafe->cover_image)
-    <section class="relative h-screen bg-cover bg-center" style="background-image: url('{{ asset('storage/' . $cafe->cover_image) }}')">
+    <section class="relative h-screen bg-cover bg-center" style="background-image: url('{{ asset("storage/" . $cafe->cover_image) }}')">
         <div class="absolute inset-0 bg-black bg-opacity-60"></div>
         <div class="relative h-full flex items-center justify-center">
             <div class="text-center">
                 <h2 class="text-6xl md:text-7xl font-bold mb-6">{{ $cafe->name }}</h2>
-                @if($cafe->description)
+                <!-- @if($cafe->description)
                     <p class="text-xl max-w-2xl mx-auto mb-8">{{ $cafe->description }}</p>
-                @endif
+                @endif -->
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
                     <a href="#menu" class="btn-primary px-8 py-4 rounded-full font-semibold text-lg">
                         <i class="fas fa-utensils mr-2"></i>Découvrir notre menu
@@ -261,7 +261,7 @@
         <div class="container mx-auto px-4 text-center">
             <div class="animate-fade-in">
                 <h2 class="text-6xl md:text-7xl font-bold mb-6">{{ $cafe->name }}</h2>
-                <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">{{ $cafe->description }}</p>
+                <!-- <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">{{ $cafe->description }}</p> -->
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
                     <a href="#menu" class="btn-primary px-8 py-4 rounded-full font-semibold text-lg">
                         <i class="fas fa-utensils mr-2"></i>Découvrir notre menu
@@ -280,7 +280,7 @@
         <div class="max-w-4xl mx-auto px-4">
             <div class="text-center mb-12 animate-fade-in">
                 <h3 class="text-4xl md:text-5xl font-bold mb-6">À propos de {{ $cafe->name }}</h3>
-                <p class="text-xl text-gray-400 max-w-3xl mx-auto">{{ $cafe->description }}</p>
+                <!-- <p class="text-xl text-gray-400 max-w-3xl mx-auto">{{ $cafe->description }}</p> -->
             </div>
             
             <div class="grid md:grid-cols-2 gap-12 items-center">
@@ -289,40 +289,7 @@
                         @if($cafe->description)
                             <p class="text-gray-300 text-lg leading-relaxed mb-6">{{ $cafe->description }}</p>
                         @endif
-                        
-                        <div class="space-y-4">
-                            @if($cafe->phone)
-                                <div class="flex items-center">
-                                    <div class="bg-blue-900 rounded-full p-3 mr-4">
-                                        <i class="fas fa-phone text-xl text-blue-400"></i>
-                                    </div>
-                                    <span class="text-gray-300 font-medium">{{ $cafe->phone }}</span>
-                                </div>
-                            @endif
-                            
-                            @if($cafe->email)
-                                <div class="flex items-center">
-                                    <div class="bg-blue-900 rounded-full p-3 mr-4">
-                                        <i class="fas fa-envelope text-xl text-blue-400"></i>
-                                    </div>
-                                    <span class="text-gray-300 font-medium">{{ $cafe->email }}</span>
-                                </div>
-                            @endif
-                            
-                            @if($cafe->address)
-                                <div class="flex items-start">
-                                    <div class="bg-blue-900 rounded-full p-3 mr-4 mt-1">
-                                        <i class="fas fa-map-marker-alt text-xl text-blue-400"></i>
-                                    </div>
-                                    <div class="text-gray-300 font-medium">
-                                        <p>{{ $cafe->address }}</p>
-                                        @if($cafe->city || $cafe->state)
-                                            <p>{{ $cafe->city }}{{ $cafe->city && $cafe->state ? ',' : '' }} {{ $cafe->state }} {{ $cafe->zip_code }}</p>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
+                     
                     </div>
                 </div>
                 
@@ -415,18 +382,18 @@
                 <p class="text-xl text-gray-400">Découvrez l'ambiance de notre café</p>
             </div>
             
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div class="flex flex-wrap justify-center gap-6">
                 @foreach($cafe->galleries as $gallery)
                     @foreach($gallery->galleryImages as $image)
-                        <div class="gallery-item card p-2">
+                        <div class="gallery-item card p-2 w-64">
                             <img src="{{ asset('storage/' . $image->image) }}" alt="{{ $image->title ?? 'Gallery Image' }}" class="w-full h-48 object-cover rounded-lg">
                             @if($image->title || $image->description)
                                 <div class="p-4">
                                     @if($image->title)
-                                        <h4 class="font-semibold mb-2 text-white">{{ $image->title }}</h4>
+                                        <h4 class="font-semibold mb-2">{{ $image->title }}</h4>
                                     @endif
                                     @if($image->description)
-                                        <p class="text-sm text-gray-400">{{ $image->description }}</p>
+                                        <p class="text-sm text-gray-600">{{ $image->description }}</p>
                                     @endif
                                 </div>
                             @endif
@@ -456,51 +423,59 @@
                 <p class="text-xl opacity-90">Venez nous rendre visite</p>
             </div>
             
-            <div class="grid md:grid-cols-3 gap-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 justify-items-center items-stretch text-center">
                 @if($cafe->address)
-                <div class="text-center">
-                    <div class="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-map-marker-alt text-2xl"></i>
+                    <div class="w-64 flex flex-col bg-white/5 rounded-lg p-4 hover:bg-white/10 transition">
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($cafe->address . ' ' . $cafe->city . ' ' . $cafe->state . ' ' . $cafe->zip_code) }}" target="_blank" class="block">
+                            <div class="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-map-marker-alt text-2xl"></i>
+                            </div>
+                            <h4 class="font-semibold mb-2">Adresse</h4>
+                            <!-- <p class="text-gray-300">{{ $cafe->address }}</p> -->
+                            <!-- <p class="text-gray-300">
+                                {{ $cafe->city }}{{ $cafe->city && $cafe->state ? ',' : '' }} {{ $cafe->state }} {{ $cafe->zip_code }}
+                            </p> -->
+                        </a>
                     </div>
-                    <h4 class="font-semibold mb-2">Adresse</h4>
-                    <p class="text-gray-200">{{ $cafe->address }}</p>
-                    <p class="text-gray-200">{{ $cafe->city }}{{ $cafe->city && $cafe->state ? ',' : '' }} {{ $cafe->state }} {{ $cafe->zip_code }}</p>
-                </div>
                 @endif
-                
+
                 @if($cafe->phone)
-                <div class="text-center">
-                    <div class="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-phone text-2xl"></i>
+                    <div class="w-64 flex flex-col bg-white/5 rounded-lg p-4 hover:bg-white/10 transition">
+                        <a href="tel:{{ $cafe->phone }}" class="block">
+                            <div class="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-phone text-2xl"></i>
+                            </div>
+                            <h4 class="font-semibold mb-2">Téléphone</h4>
+                            <!-- <p class="text-gray-300">{{ $cafe->phone }}</p> -->
+                        </a>
                     </div>
-                    <h4 class="font-semibold mb-2">Téléphone</h4>
-                    <p class="text-gray-200">{{ $cafe->phone }}</p>
-                </div>
                 @endif
-                
+
                 @if($cafe->email)
-                <div class="text-center">
-                    <div class="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                        <i class="fas fa-envelope text-2xl"></i>
+                    <div class="w-64 flex flex-col bg-white/5 rounded-lg p-4 hover:bg-white/10 transition">
+                        <a href="mailto:{{ $cafe->email }}" class="block">
+                            <div class="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-envelope text-2xl"></i>
+                            </div>
+                            <h4 class="font-semibold mb-2">Email</h4>
+                        </a>
                     </div>
-                    <h4 class="font-semibold mb-2">Email</h4>
-                    <p class="text-gray-200">{{ $cafe->email }}</p>
-                </div>
+                @endif
+
+                @if($cafe->website)
+                    <div class="w-64 flex flex-col bg-white/5 rounded-lg p-4 hover:bg-white/10 transition">
+                        <a href="{{ $cafe->website }}" target="_blank" class="block">
+                            <div class="bg-white/20 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-globe text-xl"></i>
+                            </div>
+                            <h4 class="font-semibold mb-2">Website</h4>
+                            <!-- <p class="text-gray-300 break-all">{{ $cafe->website }}</p> -->
+                        </a>
+                    </div>
                 @endif
             </div>
-            
-            @if($cafe->socialLinks->count() > 0)
-                <div class="text-center mt-12">
-                    <h4 class="text-xl font-semibold mb-6">Suivez-nous</h4>
-                    <div class="flex justify-center space-x-6">
-                        @foreach($cafe->socialLinks as $socialLink)
-                            <a href="{{ $socialLink->url }}" target="_blank" class="social-icon bg-white/20 rounded-full p-4 hover:bg-white/30">
-                                <i class="fab fa-{{ strtolower($socialLink->platform) }} text-xl"></i>
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
+                
+              
         </div>
     </section>
 
@@ -508,25 +483,19 @@
     <footer class="bg-gray-950 text-gray-400 py-8">
         <div class="max-w-6xl mx-auto px-4 text-center">
             <h3 class="text-2xl font-bold mb-4">{{ $cafe->name }}</h3>
-            <p class="text-gray-500 mb-6">{{ $cafe->description }}</p>
             
-            <div class="flex justify-center space-x-6 mb-8">
-                @if($cafe->phone)
-                    <a href="tel:{{ $cafe->phone }}" class="social-icon">
-                        <i class="fas fa-phone text-xl"></i>
-                    </a>
-                @endif
-                @if($cafe->email)
-                    <a href="mailto:{{ $cafe->email }}" class="social-icon">
-                        <i class="fas fa-envelope text-xl"></i>
-                    </a>
-                @endif
-                @if($cafe->website)
-                    <a href="{{ $cafe->website }}" target="_blank" class="social-icon">
-                        <i class="fas fa-globe text-xl"></i>
-                    </a>
-                @endif
+            @if($cafe->socialLinks->count() > 0)
+            <div class="text-center ">
+                <div class="flex justify-center flex-wrap gap-6">
+                    @foreach($cafe->socialLinks as $socialLink)
+                        <a href="{{ $socialLink->url }}" target="_blank" 
+                        class="social-icon bg-white/20 rounded-full p-4 hover:bg-white/30 transition">
+                            <i class="fab fa-{{ strtolower($socialLink->platform) }} text-xl"></i>
+                        </a>
+                    @endforeach
+                </div>
             </div>
+            @endif
             
             <div class="border-t border-gray-800 pt-8">
                 <p>&copy; {{ date('Y') }} {{ $cafe->name }}. Tous droits réservés.</p>
