@@ -48,7 +48,7 @@
 
         <!-- Edit Form -->
         <div class="bg-white rounded-lg shadow p-6">
-            <form method="POST" action="{{ route('client.cafes.update', $cafe) }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('client.cafes.update', $cafe->id) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
@@ -90,6 +90,23 @@
                         <input type="url" name="website" id="website" value="{{ old('website', $cafe->website) }}"
                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
                         @error('website')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Template Selector -->
+                    <div>
+                        <label for="template_id" class="block text-sm font-medium text-gray-700">Template</label>
+                        <select name="template_id" id="template_id"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                            @foreach($templates as $template)
+                                <option value="{{ $template->id }}"
+                                    {{ $cafe->activeTemplate() && $cafe->activeTemplate()->id == $template->id ? 'selected' : '' }}>
+                                    {{ $template->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('template_id')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
@@ -222,4 +239,4 @@
         </div>
     </div>
 </body>
-</html> 
+</html>

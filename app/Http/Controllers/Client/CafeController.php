@@ -116,44 +116,47 @@ class CafeController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Cafe $cafe)
-    {
-        if ($cafe->user_id !== auth()->id()) {
-            abort(403, 'Unauthorized action.');
-        }
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'phone' => 'nullable|string|max:20',
+        'email' => 'nullable|email|max:255',
+        'address' => 'nullable|string|max:255',
+        'city' => 'nullable|string|max:100',
+        'state' => 'nullable|string|max:100',
+        'zip_code' => 'nullable|string|max:20',
+        'country' => 'nullable|string|max:100',
+        'website' => 'nullable|url|max:255',
+        'description' => 'nullable|string',
+        'opening_hours' => 'nullable|array',   // <-- important
+        'opening_hours.*' => 'nullable|string|max:100', // each day
+        'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:4096',
+        'template_id' => 'nullable|exists:templates,id',
+    ]);
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'address' => 'nullable|string|max:500',
-            'phone' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:255',
-            'website' => 'nullable|url|max:255',
-            'city' => 'nullable|string|max:100',
-            'state' => 'nullable|string|max:100',
-            'zip_code' => 'nullable|string|max:20',
-            'country' => 'nullable|string|max:100',
-            'template_id' => 'required|exists:templates,id',
-        ]);
-
-        $cafe->update([
-            'name' => $request->name,
-            'description' => $request->description,
-            'address' => $request->address,
-            'phone' => $request->phone,
-            'email' => $request->email,
-            'website' => $request->website,
-            'city' => $request->city,
-            'state' => $request->state,
-            'zip_code' => $request->zip_code,
-            'country' => $request->country,
-            'slug' => \Illuminate\Support\Str::slug($request->name),
-        ]);
-
-        // Update template
-        $cafe->templates()->sync([$request->template_id => ['is_active' => true]]);
-
-        return redirect()->route('client.cafes.index')->with('success', 'Cafe updated successfully!');
+    // Handle images
+    if ($request->hasFile('logo')) {
+        $validated['logo'] = $request->file('logo')->store('cafes/logos', 'public');
     }
+
+    if ($request->hasFile('cover_image')) {
+        $validated['cover_image'] = $request->file('cover_image')->store('cafes/covers', 'public');
+    }
+
+    // Save cafe info
+    $cafe->update($validated);
+
+    // Update template relation
+    if ($request->filled('template_id')) {
+        $cafe->templates()->syncWithoutDetaching([
+            $request->template_id => ['is_active' => true]
+        ]);
+    }
+
+    return redirect()->route('client.cafes.show', $cafe)->with('success', 'Cafe updated successfully.');
+}
+
 
     /**
      * Remove the specified resource from storage.
