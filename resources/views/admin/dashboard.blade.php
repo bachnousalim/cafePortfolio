@@ -1,51 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Cafe Portfolio Platform</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-</head>
-<body class="bg-gray-100">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-lg">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <h1 class="text-xl font-semibold text-gray-800">Admin Dashboard</h1>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <span class="text-gray-700">Welcome, {{ auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="text-gray-600 hover:text-gray-800">Logout</button>
-                    </form>
-                </div>
-            </div>
+@extends('layouts.admin')
+
+@section('title', 'Dashboard')
+
+@section('content')
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h1 class="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+            <p class="mt-1 text-sm text-gray-500">Platform overview and management</p>
         </div>
-    </nav>
-
-    <div class="max-w-7xl mx-auto py-6 px-4">
-        @if (session('success'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        <!-- Header -->
-        <div class="mb-8">
-            <h2 class="text-3xl font-bold text-gray-800">Admin Dashboard</h2>
-            <p class="text-gray-600 mt-2">Platform overview and management</p>
-        </div>
+    </div>
 
         <!-- Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="bg-white rounded-lg shadow p-6">
                 <div class="flex items-center">
                     <div class="p-3 rounded-full bg-blue-100 text-blue-600">
@@ -103,8 +71,8 @@
             </div>
         </div>
 
-        <!-- Quick Actions -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="bg-white rounded-lg shadow p-6">
                 <h3 class="text-lg font-medium text-gray-800 mb-4">Quick Actions</h3>
                 <div class="space-y-3">
@@ -132,24 +100,29 @@
             <div class="bg-white rounded-lg shadow p-6">
                 <h3 class="text-lg font-medium text-gray-800 mb-4">Recent Activity</h3>
                 <div class="space-y-4">
-                    <div class="flex items-center text-sm">
-                        <div class="w-2 h-2 bg-blue-500 rounded-full mr-3"></div>
-                        <span class="text-gray-600">{{ $recentClients->count() }} new clients registered</span>
-                    </div>
-                    <div class="flex items-center text-sm">
-                        <div class="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
-                        <span class="text-gray-600">{{ $recentCafes->count() }} new cafes created</span>
-                    </div>
+                    @isset($recentClients)
+                        <div class="flex items-center text-sm">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full mr-3"></div>
+                            <span class="text-gray-600">{{ $recentClients->count() }} new clients registered</span>
+                        </div>
+                    @endisset
+                    @isset($recentCafes)
+                        <div class="flex items-center text-sm">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
+                            <span class="text-gray-600">{{ $recentCafes->count() }} new cafes created</span>
+                        </div>
+                    @endisset
                 </div>
             </div>
         </div>
 
         <!-- Recent Users -->
-        <div class="bg-white rounded-lg shadow mb-8">
+        <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-medium text-gray-800">Recent Clients</h3>
             </div>
             <div class="p-6">
+                @isset($recentClients)
                 @if($recentClients->count() > 0)
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
@@ -180,16 +153,18 @@
                 @else
                     <p class="text-gray-500 text-center py-4">No recent clients</p>
                 @endif
+        @endisset
             </div>
         </div>
 
-        <!-- Recent Cafes -->
-        <div class="bg-white rounded-lg shadow">
+    <!-- Recent Cafes -->
+    <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-medium text-gray-800">Recent Cafes</h3>
             </div>
             <div class="p-6">
-                @if($recentCafes->count() > 0)
+        @isset($recentCafes)
+        @if($recentCafes->count() > 0)
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
@@ -223,8 +198,9 @@
                 @else
                     <p class="text-gray-500 text-center py-4">No recent cafes</p>
                 @endif
+                @endisset
             </div>
         </div>
     </div>
-</body>
-</html> 
+</div>
+@endsection
