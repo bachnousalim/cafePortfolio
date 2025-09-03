@@ -7,24 +7,25 @@ use App\Models\Cafe;
 use App\Models\Template;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class CafeController extends Controller
 {
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function index()
     {
-        $cafes = auth()->user()->cafes()->latest()->get();
+    $cafes = Cafe::where('user_id', Auth::id())->latest()->get();
         return view('client.cafes.index', compact('cafes'));
     }
 
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function create()
     {
@@ -36,7 +37,7 @@ class CafeController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(Request $request)
     {
@@ -51,10 +52,13 @@ class CafeController extends Controller
             'state' => 'nullable|string|max:100',
             'zip_code' => 'nullable|string|max:20',
             'country' => 'nullable|string|max:100',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:4096',
             'template_id' => 'required|exists:templates,id',
         ]);
 
-        $cafe = auth()->user()->cafes()->create([
+        $cafe = Cafe::create([
+            'user_id' => Auth::id(),
             'name' => $request->name,
             'description' => $request->description,
             'address' => $request->address,
@@ -69,6 +73,17 @@ class CafeController extends Controller
             'is_published' => false,
         ]);
 
+        // Handle image uploads (optional)
+        if ($request->hasFile('logo')) {
+            // Store under cafes/{id}/logos and update 'logo' field
+            $cafe->uploadImage($request->file('logo'), 'logo', 'logo');
+        }
+
+        if ($request->hasFile('cover_image')) {
+            // Store under cafes/{id}/covers and update 'cover_image' field
+            $cafe->uploadImage($request->file('cover_image'), 'cover', 'cover_image');
+        }
+
         // Attach the template
         $cafe->templates()->attach($request->template_id, ['is_active' => true]);
 
@@ -79,17 +94,17 @@ class CafeController extends Controller
      * Display the specified resource.
      *
      * @param  \App\Models\Cafe  $cafe
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function show(Cafe $cafe)
     {
-        if ($cafe->user_id !== auth()->id()) {
+    if ($cafe->user_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
         }
-        
+
         $activeTemplate = $cafe->activeTemplate();
         $templates = Template::where('is_active', true)->get();
-        
+
         return view('client.cafes.show', compact('cafe', 'activeTemplate', 'templates'));
     }
 
@@ -97,11 +112,11 @@ class CafeController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  \App\Models\Cafe  $cafe
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function edit(Cafe $cafe)
     {
-        if ($cafe->user_id !== auth()->id()) {
+    if ($cafe->user_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
         }
         $templates = Template::where('is_active', true)->get();
@@ -113,7 +128,7 @@ class CafeController extends Controller
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Cafe  $cafe
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(Request $request, Cafe $cafe)
 {
@@ -135,17 +150,17 @@ class CafeController extends Controller
         'template_id' => 'nullable|exists:templates,id',
     ]);
 
-    // Handle images
+    // Save cafe info (excluding files; files handled via ImageService below)
+    $cafe->update(collect($validated)->except(['logo', 'cover_image'])->toArray());
+
+    // Handle images via ImageService for consistent paths
     if ($request->hasFile('logo')) {
-        $validated['logo'] = $request->file('logo')->store('cafes/logos', 'public');
+        $cafe->uploadImage($request->file('logo'), 'logo', 'logo');
     }
 
     if ($request->hasFile('cover_image')) {
-        $validated['cover_image'] = $request->file('cover_image')->store('cafes/covers', 'public');
+        $cafe->uploadImage($request->file('cover_image'), 'cover', 'cover_image');
     }
-
-    // Save cafe info
-    $cafe->update($validated);
 
     // Update template relation
     if ($request->filled('template_id')) {
@@ -162,11 +177,11 @@ class CafeController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  \App\Models\Cafe  $cafe
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(Cafe $cafe)
     {
-        if ($cafe->user_id !== auth()->id()) {
+    if ($cafe->user_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
         }
         $cafe->delete();
@@ -177,15 +192,15 @@ class CafeController extends Controller
      * Toggle the publish status of the cafe.
      *
      * @param  \App\Models\Cafe  $cafe
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function togglePublish(Cafe $cafe)
     {
-        if ($cafe->user_id !== auth()->id()) {
+    if ($cafe->user_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
         }
         $cafe->update(['is_published' => !$cafe->is_published]);
-        
+
         $status = $cafe->is_published ? 'published' : 'unpublished';
         return back()->with('success', "Cafe {$status} successfully!");
     }
@@ -195,17 +210,17 @@ class CafeController extends Controller
      *
      * @param  \App\Models\Cafe  $cafe
      * @param  string  $template
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
     public function preview(Cafe $cafe, $template)
     {
-        if ($cafe->user_id !== auth()->id()) {
+    if ($cafe->user_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
         }
-        
+
         // Get the template by ID and use its slug
         $templateModel = \App\Models\Template::findOrFail($template);
-        
+
         return view("templates.{$templateModel->slug}.index", compact('cafe', 'templateModel'));
     }
 
@@ -214,20 +229,20 @@ class CafeController extends Controller
      *
      * @param  \App\Models\Cafe  $cafe
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function setTemplate(Cafe $cafe, Request $request)
     {
-        if ($cafe->user_id !== auth()->id()) {
+    if ($cafe->user_id !== Auth::id()) {
             abort(403, 'Unauthorized action.');
         }
-        
+
         $request->validate([
             'template_id' => 'required|exists:templates,id',
         ]);
 
         $cafe->templates()->sync([$request->template_id => ['is_active' => true]]);
-        
+
         return back()->with('success', 'Template updated successfully!');
     }
-} 
+}
